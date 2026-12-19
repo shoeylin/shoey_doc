@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="zh-Hant">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shoey，歡迎回到 GitHub！</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;min-height:100svh;display:grid;place-items:center;padding:20px;background:radial-gradient(ellipse at top,#14332d,transparent 65%),#0b1016;color:#f5f9ff;font-family:system-ui,"Microsoft JhengHei",sans-serif}
+main{width:min(100%,620px);padding:clamp(24px,6vw,58px);background:#111921;border:1px solid #30413f;border-radius:24px;box-shadow:0 24px 80px #0005}
+header,footer{display:flex;align-items:center;gap:10px;color:#abc0cc;font:14px monospace}
+header:before{content:"";width:10px;height:10px;background:#65e6a0;border-radius:50%;box-shadow:0 0 14px #65e6a0}
+svg{margin-left:auto;color:#65e6a0}
+h1{font-size:clamp(27px,6vw,54px);line-height:1.3;letter-spacing:-.04em;margin:34px 0 14px}
+strong{color:#74efab}
+p{color:#bbcad5;line-height:1.8;margin:0 0 30px}
+button{background:#74efab;color:#08271b;font:700 16px system-ui;border:0;border-radius:10px;padding:14px 24px;cursor:pointer}
+button:hover{background:#a0ffc8}
+button:focus-visible{outline:3px solid white;outline-offset:5px}
+footer{margin-top:38px;border-top:1px solid #2c3742;padding-top:20px}
+#grid{display:grid;grid-template-rows:repeat(5,1fr);grid-auto-flow:column;gap:3px;flex:1}
+i{aspect-ratio:1;border-radius:2px}
+canvas{position:fixed;inset:0;pointer-events:none;width:100%;height:100%}
+</style>
+<main>
+  <header>shoey / welcome-back
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+      <circle cx="6" cy="5" r="3"/><circle cx="6" cy="19" r="3"/><circle cx="18" cy="5" r="3"/>
+      <path d="M6 8v8m12-8q0 6-6 6t-6 2"/>
+    </svg>
+  </header>
+  <h1>嗨，<strong>Shoey！</strong><br>歡迎回到 GitHub</h1>
+  <p id="message" role="status">好久不見。今天，想把哪個點子寫成程式？</p>
+  <button type="button">慶祝回歸 🎉</button>
+  <footer>main <div id="grid" aria-hidden="true"></div></footer>
+</main>
+<canvas aria-hidden="true"></canvas>
+<script>
+const grid = document.querySelector('#grid');
+const colors = ['#23313b','#184937','#207c4d','#38b56e','#74efab'];
+function paint() {
+  for (const tile of grid.children)
+    tile.style.background = colors[Math.floor(Math.random() ** 1.7 * colors.length)];
+}
+for (let i = 0; i < 140; i++) grid.append(document.createElement('i'));
+paint();
+
+const canvas = document.querySelector('canvas');
+const ctx = canvas.getContext('2d');
+let frame;
+document.querySelector('button').onclick = function () {
+  document.querySelector('#message').textContent = '回歸快樂！祝你的下一次 commit 一路綠燈。';
+  this.textContent = '再慶祝一次 🎉';
+  paint();
+  cancelAnimationFrame(frame);
+  canvas.width = innerWidth;
+  canvas.height = innerHeight;
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const {x,y,width} = this.getBoundingClientRect();
+  const pieces = Array.from({length:100}, (_,i) => ({
+    vx: Math.random()*760-380, vy: -260-Math.random()*540,
+    color: ['#74efab','#ffcf67','#83baff','#ff89ad'][i%4]
+  }));
+  const start = performance.now();
+  function draw(now) {
+    const t = (now-start)/1000;
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    if (t >= 2) return;
+    ctx.globalAlpha = Math.min(1, 4-2*t);
+    for (const piece of pieces) {
+      ctx.save();
+      ctx.translate(x+width/2+piece.vx*t,y+piece.vy*t+540*t*t);
+      ctx.rotate(piece.vx*.04*t);
+      ctx.fillStyle = piece.color;
+      ctx.fillRect(-4,-2,8,4);
+      ctx.restore();
+    }
+    frame = requestAnimationFrame(draw);
+  }
+  frame = requestAnimationFrame(draw);
+};
+</script>
+</html>
